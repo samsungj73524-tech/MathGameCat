@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121519">
+<meta name="description" content="Перенесите светящиеся палочки, чтобы равенство стало верным. Новые задачи на один, два и три хода.">
+<title>Тихий свет — игра с палочками</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#121519;
+  --text:#e2e5e9;
+  --muted:#959ba5;
+  --line:#2a2f35;
+  --mint:#a3cdb8;
+  --light:1}
+  *{
+    box-sizing:border-box}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--text);
+      font:16px/1.5 "Segoe UI",system-ui,sans-serif;
+      -webkit-tap-highlight-color:transparent}
+      button{
+        font:inherit;
+        color:inherit;
+        cursor:pointer;
+        touch-action:manipulation}
+        button:disabled{
+          cursor:default;
+          opacity:.32}
+          button:focus-visible,a:focus-visible{
+            outline:2px solid #a3cdb8;
+            outline-offset:5px}
+            button{
+              border:0;
+              background:none}
+              .page{
+                max-width:1180px;
+                min-height:100svh;
+                margin:auto;
+                padding:30px 44px 22px;
+                display:flex;
+                flex-direction:column}
+                .topbar{
+                  display:flex;
+                  align-items:center;
+                  justify-content:space-between;
+                  gap:24px}
+                  .brand{
+                    display:flex;
+                    align-items:center;
+                    gap:13px;
+                    font-size:17px;
+                    font-weight:550;
+                    letter-spacing:.02em}
+                    .mark{
+                      width:29px;
+                      height:32px;
+                      position:relative;
+                      display:inline-block}
+                      .mark i{
+                        position:absolute;
+                        left:7px;
+                        top:5px;
+                        width:4px;
+                        height:24px;
+                        background:#c4a6c7;
+                        border-radius:8px;
+                        transform:rotate(32deg);
+                        box-shadow:0 0 8px #c4a6c722}
+                        .mark i+ i{
+                          left:18px;
+                          top:1px;
+                          background:#a3cdb8;
+                          transform:rotate(-27deg);
+                          box-shadow:0 0 8px #a3cdb822}
+                          .quiet-button{
+                            color:var(--muted);
+                            padding:8px 0;
+                            font-size:14px;
+                            transition:color .15s}
+                            .quiet-button:hover{
+                              color:var(--text)}
+                              main{
+                                flex:1;
+                                display:flex;
+                                flex-direction:column;
+                                justify-content:center;
+                                padding:55px 0 40px}
+                                .intro{
+                                  text-align:center}
+                                  .eyebrow{
+                                    margin:0 0 16px;
+                                    color:#949ca7;
+                                    letter-spacing:.22em;
+                                    font-size:12px;
+                                    font-weight:500;
+                                    text-transform:uppercase}
+                                    h1{
+                                      font-size:clamp(27px,3.4vw,40px);
+                                      font-weight:450;
+                                      letter-spacing:-.035em;
+                                      line-height:1.2;
+                                      margin:0 0 14px}
+                                      .intro p:last-child{
+                                        color:var(--muted);
+                                        font-size:15px;
+                                        margin:0}
+                                        .board-wrap{
+                                          margin:34px 0 0;
+                                          position:relative;
+                                          border:1px solid #282e34;
+                                          border-radius:26px;
+                                          background:radial-gradient(ellipse at 50% 105%,#23312c30,transparent 70%),#171b20;
+                                          overflow:hidden}
+                                          .board-top{
+                                            display:flex;
+                                            justify-content:space-between;
+                                            gap:12px;
+                                            padding:20px 25px 0;
+                                            color:var(--muted);
+                                            font-size:13px}
+                                            .move-count{
+                                              display:flex;
+                                              align-items:center;
+                                              gap:10px}
+                                              .move-dots{
+                                                display:inline-flex;
+                                                gap:5px}
+                                                .move-dots i{
+                                                  width:5px;
+                                                  height:5px;
+                                                  border:1px solid #666f77;
+                                                  border-radius:50%}
+                                                  .move-dots i.used{
+                                                    background:var(--mint);
+                                                    border-color:var(--mint)}
+                                                    .board{
+                                                      position:relative;
+                                                      height:clamp(210px,28vw,300px);
+                                                      padding:18px 30px 12px;
+                                                      display:flex;
+                                                      align-items:center;
+                                                      justify-content:center}
+                                                      #equation{
+                                                        width:100%;
+                                                        height:100%;
+                                                        max-width:950px;
+                                                        overflow:visible;
+                                                        touch-action:none;
+                                                        user-select:none}
+                                                        .stick-core{
+                                                          stroke-width:6;
+                                                          stroke-linecap:round;
+                                                          opacity:calc(.89 * var(--light));
+                                                          transition:opacity 3s}
+                                                          .stick-glow{
+                                                            stroke-width:14;
+                                                            stroke-linecap:round;
+                                                            opacity:calc(.16 * var(--light))}
+                                                            .slot{
+                                                              stroke:#8b9d99;
+                                                              stroke-width:3;
+                                                              stroke-linecap:round;
+                                                              opacity:0;
+                                                              stroke-dasharray:1 7;
+                                                              transition:opacity .18s}
+                                                              .holding .slot{
+                                                                opacity:.26}
+                                                                .hit{
+                                                                  stroke:transparent;
+                                                                  stroke-width:19;
+                                                                  stroke-linecap:round;
+                                                                  pointer-events:stroke;
+                                                                  outline:none;
+                                                                  cursor:grab}
+                                                                  .hit.empty{
+                                                                    pointer-events:none;
+                                                                    cursor:copy}
+                                                                    .holding .hit.empty{
+                                                                      pointer-events:stroke}
+                                                                      .hit:focus-visible{
+                                                                        stroke:#ffffff30}
+                                                                        .selected-core{
+                                                                          stroke-dasharray:4 5;
+                                                                          opacity:calc(.8 * var(--light))}
+                                                                          .hint-target{
+                                                                            stroke:#d0e1d7;
+                                                                            stroke-width:5;
+                                                                            stroke-linecap:round;
+                                                                            stroke-dasharray:2 5;
+                                                                            opacity:.65}
+                                                                            .hint-mark{
+                                                                              fill:none;
+                                                                              stroke:#c9decf;
+                                                                              stroke-width:1.4;
+                                                                              stroke-dasharray:3 5;
+                                                                              opacity:.65}
+                                                                              .drag-stick{
+                                                                                position:fixed;
+                                                                                width:44px;
+                                                                                height:6px;
+                                                                                border-radius:9px;
+                                                                                pointer-events:none;
+                                                                                z-index:20;
+                                                                                box-shadow:0 0 13px #bacab244;
+                                                                                transform:translate(-50%,-50%) rotate(-25deg);
+                                                                                display:none;
+                                                                                opacity:var(--light)}
+                                                                                .board-bottom{
+                                                                                  min-height:53px;
+                                                                                  padding:0 20px 20px;
+                                                                                  text-align:center;
+                                                                                  color:#929ba4;
+                                                                                  font-size:14px}
+                                                                                  .status.success{
+                                                                                    color:#b4d9c3}
+                                                                                    .status.notice{
+                                                                                      color:#d2ba9a}
+                                                                                      .toolbar{
+                                                                                        display:flex;
+                                                                                        align-items:center;
+                                                                                        justify-content:center;
+                                                                                        gap:8px;
+                                                                                        margin-top:26px}
+                                                                                        .tool{
+                                                                                          height:44px;
+                                                                                          padding:10px 17px;
+                                                                                          border-radius:10px;
+                                                                                          color:#b0b5bd;
+                                                                                          font-size:14px;
+                                                                                          display:inline-flex;
+                                                                                          align-items:center;
+                                                                                          justify-content:center;
+                                                                                          gap:8px;
+                                                                                          transition:background .15s,color .15s}
+                                                                                          .tool:hover:enabled{
+                                                                                            background:#20262b;
+                                                                                            color:var(--text)}
+                                                                                            .tool svg{
+                                                                                              width:17px;
+                                                                                              height:17px;
+                                                                                              stroke:currentColor;
+                                                                                              fill:none;
+                                                                                              stroke-width:1.6;
+                                                                                              stroke-linecap:round;
+                                                                                              stroke-linejoin:round}
+                                                                                              .primary{
+                                                                                                background:#a9c7b8;
+                                                                                                color:#18221d;
+                                                                                                padding:11px 24px;
+                                                                                                border-radius:10px;
+                                                                                                min-height:44px;
+                                                                                                font-size:14px;
+                                                                                                font-weight:600;
+                                                                                                transition:background .15s}
+                                                                                                .primary:hover:enabled{
+                                                                                                  background:#bdd9cb}
+                                                                                                  .toolbar-sep{
+                                                                                                    height:19px;
+                                                                                                    width:1px;
+                                                                                                    background:var(--line);
+                                                                                                    margin:0 10px}
+                                                                                                    .footer{
+                                                                                                      display:flex;
+                                                                                                      justify-content:space-between;
+                                                                                                      align-items:center;
+                                                                                                      gap:20px;
+                                                                                                      color:#7f8792;
+                                                                                                      font-size:12px;
+                                                                                                      padding-top:18px}
+                                                                                                      .energy{
+                                                                                                        display:flex;
+                                                                                                        align-items:center;
+                                                                                                        gap:9px}
+                                                                                                        .energy-track{
+                                                                                                          height:3px;
+                                                                                                          width:44px;
+                                                                                                          border-radius:3px;
+                                                                                                          background:#343c3b;
+                                                                                                          overflow:hidden}
+                                                                                                          .energy-track i{
+                                                                                                            display:block;
+                                                                                                            height:100%;
+                                                                                                            width:100%;
+                                                                                                            background:#9ab7a7;
+                                                                                                            transform-origin:left;
+                                                                                                            transition:transform 3s}
+                                                                                                            .footer-right{
+                                                                                                              display:flex;
+                                                                                                              gap:20px;
+                                                                                                              align-items:center}
+                                                                                                              .footer .quiet-button{
+                                                                                                                font-size:12px;
+                                                                                                                padding:0}
+                                                                                                                dialog{
+                                                                                                                  background:#1b2026;
+                                                                                                                  color:var(--text);
+                                                                                                                  border:1px solid #363e46;
+                                                                                                                  border-radius:20px;
+                                                                                                                  padding:30px;
+                                                                                                                  max-width:450px;
+                                                                                                                  width:calc(100% - 32px);
+                                                                                                                  box-shadow:0 24px 120px #0007}
+                                                                                                                  dialog::backdrop{
+                                                                                                                    background:#070a0dd4;
+                                                                                                                    backdrop-filter:blur(5px)}
+                                                                                                                    dialog h2{
+                                                                                                                      font-size:23px;
+                                                                                                                      font-weight:500;
+                                                                                                                      letter-spacing:-.025em;
+                                                                                                                      margin:0 0 18px}
+                                                                                                                      dialog p{
+                                                                                                                        color:#aab2bc;
+                                                                                                                        font-size:15px;
+                                                                                                                        margin:0 0 16px}
+                                                                                                                        dialog strong{
+                                                                                                                          font-weight:500;
+                                                                                                                          color:#e0e5e9}
+                                                                                                                          dialog .primary{
+                                                                                                                            width:100%;
+                                                                                                                            margin-top:8px}
+                                                                                                                            .key{
+                                                                                                                              display:inline-block;
+                                                                                                                              padding:0 5px;
+                                                                                                                              border:1px solid #414a53;
+                                                                                                                              border-radius:4px;
+                                                                                                                              font-size:12px;
+                                                                                                                              color:#ced3d9}
+                                                                                                                              .loading .board{
+                                                                                                                                opacity:.4}
+                                                                                                                                @media(max-width:600px){
+                                                                                                                                  .page{
+                                                                                                                                    padding:22px 18px 18px}
+                                                                                                                                    .brand{
+                                                                                                                                      font-size:15px;
+                                                                                                                                      gap:8px}
+                                                                                                                                      .topbar .quiet-button{
+                                                                                                                                        font-size:13px}
+                                                                                                                                        main{
+                                                                                                                                          padding:38px 0 28px}
+                                                                                                                                          h1{
+                                                                                                                                            font-size:28px}
+                                                                                                                                            .intro p:last-child{
+                                                                                                                                              font-size:14px}
+                                                                                                                                              .eyebrow{
+                                                                                                                                                font-size:11px;
+                                                                                                                                                margin-bottom:14px}
+                                                                                                                                                .board-wrap{
+                                                                                                                                                  margin-top:26px;
+                                                                                                                                                  border-radius:20px}
+                                                                                                                                                  .board-top{
+                                                                                                                                                    padding:17px 17px 0;
+                                                                                                                                                    font-size:12px}
+                                                                                                                                                    .board{
+                                                                                                                                                      height:220px;
+                                                                                                                                                      padding:10px 18px}
+                                                                                                                                                      .board-bottom{
+                                                                                                                                                        font-size:13px;
+                                                                                                                                                        min-height:62px;
+                                                                                                                                                        padding:0 16px 19px}
+                                                                                                                                                        .toolbar{
+                                                                                                                                                          gap:2px;
+                                                                                                                                                          margin-top:20px;
+                                                                                                                                                          flex-wrap:wrap}
+                                                                                                                                                          .tool{
+                                                                                                                                                            padding:9px 11px;
+                                                                                                                                                            font-size:13px}
+                                                                                                                                                            .toolbar-sep{
+                                                                                                                                                              margin:0 5px}
+                                                                                                                                                              .primary{
+                                                                                                                                                                padding:11px 17px;
+                                                                                                                                                                font-size:13px}
+                                                                                                                                                                .footer{
+                                                                                                                                                                  gap:10px;
+                                                                                                                                                                  font-size:11px;
+                                                                                                                                                                  align-items:flex-end}
+                                                                                                                                                                  .footer-right{
+                                                                                                                                                                    gap:12px}
+                                                                                                                                                                    .footer .quiet-button{
+                                                                                                                                                                      font-size:11px}
+                                                                                                                                                                      .footer .energy{
+                                                                                                                                                                        gap:7px}
+                                                                                                                                                                        .energy-track{
+                                                                                                                                                                          width:27px}
+                                                                                                                                                                        }
+                                                                                                                                                                        @media(max-height:720px) and (min-width:601px){
+                                                                                                                                                                          main{
+                                                                                                                                                                            padding:25px 0}
+                                                                                                                                                                            .board{
+                                                                                                                                                                              height:230px}
+                                                                                                                                                                              .board-wrap{
+                                                                                                                                                                                margin-top:25px}
+                                                                                                                                                                                .eyebrow{
+                                                                                                                                                                                  margin-bottom:12px}
+                                                                                                                                                                                }
+                                                                                                                                                                                @media(prefers-reduced-motion:reduce){
+                                                                                                                                                                                  *,*::before,*::after{
+                                                                                                                                                                                    transition:none!important;
+                                                                                                                                                                                    scroll-behavior:auto!important}
+                                                                                                                                                                                    dialog::backdrop{
+                                                                                                                                                                                      backdrop-filter:none}
+                                                                                                                                                                                    }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="topbar">
+    <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>тихий свет</div>
+    <button class="quiet-button" id="help">Как играть</button>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">Немного света. Немного логики.</p>
+      <h1 id="task">Передвиньте 1 палочку</h1>
+      <p>Пусть равенство станет верным.</p>
+    </div>
+    <section class="board-wrap" aria-label="Игровое поле">
+      <div class="board-top"><span id="puzzle-number">Задача 01</span><span class="move-count"><span id="moves-label">0 из 1</span><span class="move-dots" id="move-dots" aria-hidden="true"></span></span></div>
+      <div class="board"><svg id="equation" role="group" aria-label="Равенство из палочек"></svg></div>
+      <div class="board-bottom"><span class="status" id="status" role="status" aria-live="polite">Выберите палочку, затем место для неё.</span></div>
+    </section>
+    <div class="toolbar">
+      <button class="tool" id="undo" disabled title="Отменить ход (Ctrl+Z)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 3 10l5 5M3 10h11a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg>Отменить</button>
+      <button class="tool" id="hint" title="Подсказать один перенос"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M8.5 15.5a6 6 0 1 1 7 0c-.8.6-1.5 1.2-1.5 2.5h-4c0-1.3-.7-1.9-1.5-2.5Z"/></svg>Подсказка</button>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <button class="primary" id="next">Новая задача</button>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="energy" title="Свечение плавно затухает за час. Новая задача зажигает палочки снова."><span class="energy-track" aria-hidden="true"><i id="energy-fill"></i></span><span id="energy-label">Света хватит на час</span></div>
+    <div class="footer-right"><span id="solved-count">Решено: 0</span><button class="quiet-button" id="reset">Начать заново</button></div>
+  </footer>
+</div>
+<div class="drag-stick" id="drag-stick" aria-hidden="true"></div>
+<dialog id="rules">
+  <h2>Один маленький перенос</h2>
+  <p>Выберите светящуюся палочку, затем свободное место. Или просто <strong>перетащите её</strong>. Палочки можно поворачивать и переносить между цифрами и знаками.</p>
+  <p>Получите верное равенство за <strong>указанное число ходов</strong>. Промежуточные фигуры могут быть любыми; в конце нужны обычные цифры и знаки <strong>+ − × / =</strong>. Новое разрядное место добавлять нельзя.</p>
+  <p>Свет медленно гаснет за час. Если он погас, задачу можно начать заново. Спешить не нужно.</p>
+  <p><span class="key">Esc</span> снять выбор · <span class="key">Ctrl Z</span> отменить<br>С клавиатуры: <span class="key">Tab</span> и <span class="key">Enter</span>.</p>
+  <button class="primary" id="close-rules">Всё понятно</button>
+</dialog>
+<script>
+(function (root) {
+  'use strict';
+  const DIGIT_SLOTS = ['a','b','c','d','e','f','g'];
+  const OP_SLOTS = ['h','v','q','s','t'];
+  const patterns = {
+    '0':'abcdef', '1':'bc', '2':'abdeg', '3':'abcdg', '4':'bcfg',
+    '5':'acdfg', '6':'acdefg', '7':'abc', '8':'abcdefg', '9':'abcdfg',
+    '-':'h', '+':'hv', '=':'hq', '×':'st', '/':'s'
+  };
+  const glyphs = Object.create(null);
+  const counts = new Uint8Array(128);
+  for (let i=1;i<128;i++) counts[i]=counts[i>>1]+(i&1);
+  for (const [char, pattern] of Object.entries(patterns)) {
+    const type = /\d/.test(char) ? 'digit' : 'operator';
+    const order = type === 'digit' ? DIGIT_SLOTS : OP_SLOTS;
+    const mask = [...pattern].reduce((v,s)=>v | (1<<order.indexOf(s)),0);
+    glyphs[char] = Object.freeze({mask, slots:Object.freeze([...pattern]),type});
+  }
+  const digits = [...'0123456789'];
+  const operators = ['+','-','×','/','='];
+  const caches = new Map();
+  let random = Math.random;
+  const pick = list => list[(random()*list.length)|0];
+  function parse(chars) {
+    if (!Array.isArray(chars)) chars = [...String(chars)];
+    const expression = chars.join('');
+    const match = /^(0|[1-9]\d?)([+\-×/=])(0|[1-9]\d?)([+\-×/=])(0|[1-9]\d?)$/.exec(expression);
+    if (!match || (match[2] === '=') === (match[4] === '=')) return null;
+    return {numbers:[+match[1],+match[3],+match[5]], ops:[match[2],match[4]], shape:[match[1].length,match[3].length,match[5].length], chars};
+  }
+  function calculate(a,op,b) {
+    if (op === '+') return a+b;
+    if (op === '-') return a-b;
+    if (op === '×') return a*b;
+    if (op === '/') return b !== 0 && a % b === 0 ? a/b : NaN;
+    return NaN;
+  }
+  function validate(chars) {
+    const parsed=parse(chars);
+    if (!parsed) return false;
+    const [a,b,c]=parsed.numbers, [x,y]=parsed.ops;
+    return x==='=' ? a===calculate(b,y,c) : calculate(a,x,b)===c;
+  }
+  function distance(a,b) {
+    let removed=0,added=0;
+    if (a.length!==b.length) return {removed:Infinity,added:Infinity,moves:Infinity};
+    for(let i=0;i<a.length;i++) {
+      const from=glyphs[a[i]], to=glyphs[b[i]];
+      if (!from||!to||from.type!==to.type) return {removed:Infinity,added:Infinity,moves:Infinity};
+      removed+=counts[from.mask & ~to.mask]; added+=counts[to.mask & ~from.mask];
+    }
+    return {removed,added,moves:removed===added?removed:Infinity};
+  }
+  function range(width) { return width===1 ? [0,9] : [10,99]; }
+  function library(shape) {
+    const key=shape.join(',');
+    if(caches.has(key)) return caches.get(key);
+    const [ra,rb,rc]=shape.map(range), buckets=new Map(), all=[];
+    const validWidth=(n,r)=>Number.isInteger(n)&&n>=r[0]&&n<=r[1];
+    const add=(a,x,b,y,c)=>{
+      const chars=[...`${a}${x}${b}${y}${c}`];
+      const masks=Uint8Array.from(chars,ch=>glyphs[ch].mask);
+      const sticks=masks.reduce((n,m)=>n+counts[m],0);
+      const entry={chars,masks,sticks};
+      all.push(entry);
+      if(!buckets.has(sticks)) buckets.set(sticks,[]);
+      buckets.get(sticks).push(entry);
+    };
+    for(let a=ra[0];a<=ra[1];a++) for(let b=rb[0];b<=rb[1];b++) for(const op of operators.slice(0,4)) {
+      const c=calculate(a,op,b);
+      if(validWidth(c,rc)) add(a,op,b,'=',c);
+    }
+    for(let b=rb[0];b<=rb[1];b++) for(let c=rc[0];c<=rc[1];c++) for(const op of operators.slice(0,4)) {
+      const a=calculate(b,op,c);
+      if(validWidth(a,ra)) add(a,'=',b,op,c);
+    }
+    const result={all,buckets,shape};
+    caches.set(key,result);
+    return result;
+  }
+  function boardInfo(initial) {
+    const parsed=parse(initial);
+    if(!parsed) return null;
+    const masks=Uint8Array.from(parsed.chars,ch=>glyphs[ch].mask);
+    return {shape:parsed.shape,masks,sticks:masks.reduce((n,m)=>n+counts[m],0)};
+  }
+  function scan(initial,maxMoves,firstOnly) {
+    const board=boardInfo(initial);
+    if(!board) return [];
+    const entries=library(board.shape).buckets.get(board.sticks)||[], answers=[];
+    outer: for(const entry of entries) {
+      let removed=0;
+      for(let i=0;i<board.masks.length;i++) {
+        removed+=counts[board.masks[i] & ~entry.masks[i]];
+        if(removed>maxMoves) continue outer;
+      }
+      answers.push({chars:entry.chars.slice(),moves:removed});
+      if(firstOnly) return answers;
+    }
+    return answers.sort((a,b)=>a.moves-b.moves);
+  }
+  function solve(initial,maxMoves=3) { return scan(initial,maxMoves,false); }
+  function mutate(entry,shape,k) {
+    const leading=new Set();
+    let offset=0;
+    for(let i=0;i<3;i++) { if(shape[i]===2) leading.add(offset); offset+=shape[i]+(i<2?1:0); }
+    const options=entry.chars.map((char,i)=>{
+      const choices=glyphs[char].type==='digit'?digits:operators;
+      return choices.filter(c=>!(c==='0'&&leading.has(i))).map(c=>({
+        char:c, eq:c==='='?1:0,
+        r:counts[glyphs[char].mask & ~glyphs[c].mask],
+        a:counts[glyphs[c].mask & ~glyphs[char].mask]
+      })).filter(o=>o.r<=k&&o.a<=k);
+    });
+    const memo=new Map();
+    function count(i,r,a,eq) {
+      if(r<0||a<0||eq>1) return 0;
+      if(i===options.length) return r===0&&a===0&&eq===1?1:0;
+      const key=(((i*4+r)*4+a)*2+eq);
+      if(memo.has(key)) return memo.get(key);
+      let total=0;
+      for(const o of options[i]) total+=count(i+1,r-o.r,a-o.a,eq+o.eq);
+      memo.set(key,total); return total;
+    }
+    if(!count(0,k,k,0)) return null;
+    let r=k,a=k,eq=0;
+    const result=[];
+    for(let i=0;i<options.length;i++) {
+      let ticket=random()*count(i,r,a,eq), selected=null;
+      for(const o of options[i]) {
+        const weight=count(i+1,r-o.r,a-o.a,eq+o.eq);
+        if(ticket<weight) {selected=o;break;} ticket-=weight;
+      }
+      if(!selected) return null;
+      result.push(selected.char);r-=selected.r;a-=selected.a;eq+=selected.eq;
+    }
+    return result;
+  }
+  const shapes={
+    1:[[1,1,1],[1,1,1],[1,1,1],[2,1,2],[1,2,2],[2,1,1]],
+    2:[[1,1,1],[2,1,2],[2,1,2],[1,2,2],[2,2,2],[2,1,1],[2,2,1]],
+    3:[[2,1,2],[1,2,2],[2,2,2],[2,2,2],[2,2,1],[2,1,1]]
+  };
+  function generate(moves=1,seenSet=new Set()) {
+    moves=Math.max(1,Math.min(3,Math.round(Number(moves)||1)));
+    const seen=seenSet instanceof Set?seenSet:new Set(seenSet);
+    for(let attempt=0;attempt<1200;attempt++) {
+      const shape=pick(shapes[moves]), entries=library(shape).all;
+      const target=pick(entries), initial=mutate(target,shape,moves);
+      if(!initial||validate(initial)) continue;
+      const id=initial.join('');
+      if(seen.has(id)||scan(initial,moves-1,true).length) continue;
+      return {id,initial,solution:target.chars.slice(),moves,shape:shape.slice()};
+    }
+    throw new Error('Не удалось подобрать новую задачу. Попробуйте другую сложность.');
+  }
+  root.MatchEngine=Object.freeze({glyphs:Object.freeze(glyphs),digitSlots:Object.freeze(DIGIT_SLOTS),operatorSlots:Object.freeze(OP_SLOTS),parse,validate,distance,solve,generate});
+})(typeof globalThis!=='undefined'?globalThis:this);
+
+</script>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const svg = $('equation');
+  const palette = ['#b1ccac','#b8afd0','#d0ad98','#95c3c1','#c4b67f','#a5b8d0','#c6a3b4'];
+  const digitSlots = {
+    a:[12,0,52,0], b:[58,6,58,46], c:[58,58,58,98], d:[12,104,52,104],
+    e:[6,58,6,98], f:[6,6,6,46], g:[12,52,52,52]
+  };
+  const signSlots = {h:[12,52,52,52],v:[32,32,32,72],q:[12,77,52,77],s:[18,66,46,38],t:[18,38,46,66]};
+  const storageKey = 'quiet-light-v1';
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(storageKey) || '{}') || {}; } catch (_) {}
+  let seen = new Set(Array.isArray(saved.seen) ? saved.seen : []);
+  let solvedCount = Number(saved.solved) || 0;
+  let serial = Number(saved.serial) || 0;
+  let moves = 1, puzzle, cells = [], slots = [], history = [], selected = null;
+  let finished = false, assisted = false, startedAt = Date.now(), hintPair = null, loading = false;
+  let pointer = null;
+  function save() {
+    try { localStorage.setItem(storageKey, JSON.stringify({seen:[...seen], solved:solvedCount, serial})); } catch (_) {}
+  }
+  function message(text, type = '') {
+    $('status').textContent = text;
+    $('status').className = 'status ' + type;
+  }
+  function line(pos, color, className, extra = '') {
+    return `<line x1="${pos[0]}" y1="${pos[1]}" x2="${pos[2]}" y2="${pos[3]}" stroke="${color}" class="${className}" ${extra}/>`;
+  }
+  function buildSlots() {
+    slots = [];
+    let x = 0;
+    puzzle.initial.forEach((char, cell) => {
+      const isDigit = /\d/.test(char);
+      Object.entries(isDigit ? digitSlots : signSlots).forEach(([key, points]) => {
+        slots.push({cell,key,pos:points.map((n,i)=>i%2===0?n+x:n),color:null});
+      });
+      const nextIsDigit = /\d/.test(puzzle.initial[cell + 1] || '');
+      x += isDigit && nextIsDigit ? 76 : 99;
+    });
+    svg.setAttribute('viewBox', `-14 -30 ${x-21} 170`);
+    cells = puzzle.initial.map(char => new Set(MatchEngine.glyphs[char].slots));
+    let colorIndex = Math.floor(Math.random()*palette.length);
+    slots.forEach(slot => { if(cells[slot.cell].has(slot.key)) slot.color=palette[colorIndex++ % palette.length]; });
+  }
+  function active(index) { const slot=slots[index]; return cells[slot.cell].has(slot.key); }
+  function render() {
+    let glow='', cores='', targets='', marks='';
+    const holding = selected !== null;
+    slots.forEach((slot,index) => {
+      const on = active(index), isSelected = index===selected;
+      if (on && !isSelected) {
+        glow += line(slot.pos,slot.color,'stick-glow');
+        cores += line(slot.pos,slot.color,'stick-core');
+      } else {
+        cores += line(slot.pos,isSelected ? slot.color : '',isSelected?'stick-core selected-core':'slot');
+      }
+      if(hintPair && hintPair.includes(index)) {
+        marks += `<circle cx="${(slot.pos[0]+slot.pos[2])/2}" cy="${(slot.pos[1]+slot.pos[3])/2}" r="28" class="hint-mark"/>`;
+        if(index===hintPair[1])marks+=line(slot.pos,'#d0e1d7','hint-target');
+      }
+      const enabled = !finished && (on || holding);
+      const label = `Позиция ${slot.cell+1}, ${slot.key}: ${on?'взять палочку':'положить палочку'}`;
+      targets += line(slot.pos,'transparent','hit'+(on?'':' empty'),`data-slot="${index}" role="button" tabindex="${enabled?0:-1}" aria-label="${label}" aria-disabled="${!enabled}"`);
+    });
+    svg.innerHTML = `<defs><filter id="soft" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="5"/></filter></defs><g filter="url(#soft)">${glow}</g><g>${cores}${marks}</g><g>${targets}</g>`;
+    svg.classList.toggle('holding',holding);
+    $('moves-label').textContent=`${history.length} из ${moves}`;
+    $('move-dots').innerHTML=Array.from({length:moves},(_,i)=>`<i class="${i<history.length?'used':''}"></i>`).join('');
+    $('undo').disabled=history.length===0 || finished;
+    $('hint').disabled=finished;
+    $('solved-count').textContent=`Решено: ${solvedCount}`;
+  }
+  function readChars() {
+    return cells.map((bits,i)=>Object.keys(MatchEngine.glyphs).find(char=>{
+      const glyph=MatchEngine.glyphs[char];
+      return /\d/.test(char)===/\d/.test(puzzle.initial[i]) && glyph.slots.length===bits.size && glyph.slots.every(key=>bits.has(key));
+    }) || '?');
+  }
+  function check() {
+    const chars=readChars();
+    if (history.length===moves && !chars.includes('?') && MatchEngine.validate(chars)) {
+      finished=true;
+      if(!puzzle.counted){solvedCount++;puzzle.counted=true;}
+      save();
+      message(assisted?'Получилось. Равенство верное.':'Всё на своём месте. Отличное решение.','success');
+      $('next').textContent='Новая задача';
+    } else if(history.length>=moves) {
+      message('Пока не сходится. Отмените ход или начните заново.','notice');
+    } else {
+      message('Выберите следующую палочку. Можно менять и знаки.');
+    }
+  }
+  function select(index) {
+    if(finished || loading) return;
+    if(selected===index) { selected=null; hintPair=null; message('Выберите палочку, затем место для неё.'); render(); return; }
+    if(active(index)) {
+      if(history.length>=moves) { message('Все ходы сделаны. Можно отменить последний.','notice'); return; }
+      selected=index;
+      message('Теперь выберите свободное место.');
+      render();
+    } else if(selected!==null) {
+      const from=slots[selected], to=slots[index];
+      history.push({from:selected,to:index,color:from.color});
+      cells[from.cell].delete(from.key);
+      cells[to.cell].add(to.key);
+      to.color=from.color;
+      selected=null; hintPair=null;
+      check(); render();
+    }
+  }
+  function undo() {
+    if(finished) return;
+    selected=null;hintPair=null;
+    const last=history.pop();
+    if(last) {
+      const from=slots[last.from],to=slots[last.to];
+      cells[to.cell].delete(to.key);cells[from.cell].add(from.key);from.color=last.color;
+    }
+    message('Выберите палочку, затем место для неё.');render();
+  }
+  function updateLight() {
+    const left=Math.max(0,1-(Date.now()-startedAt)/3600000);
+    document.documentElement.style.setProperty('--light',left.toFixed(4));
+    $('energy-fill').style.transform=`scaleX(${left})`;
+    const minutes=Math.ceil(left*60);
+    $('energy-label').textContent=minutes===60?'Света хватит на час':minutes>0?`Ещё ${minutes} мин. света`:'Свет угас. Можно зажечь заново';
+  }
+  function reset() {
+    if(!puzzle)return;
+    history=[];selected=null;finished=false;hintPair=null;assisted=false;
+    startedAt=Date.now();buildSlots();updateLight();
+    $('next').textContent='Новая задача';
+    message('Выберите палочку, затем место для неё.');render();
+  }
+  function newPuzzle() {
+    if(loading)return;
+    loading=true;
+    moves=1+Math.floor(Math.random()*3);
+    document.body.classList.add('loading');
+    $('next').disabled=true;
+    // Даём кнопке отрисоваться перед поиском следующего примера.
+    setTimeout(()=>{
+      try {
+        puzzle=MatchEngine.generate(moves,seen);
+        seen.add(puzzle.id);serial++;save();
+        $('puzzle-number').textContent=`Задача ${String(serial).padStart(2,'0')}`;
+        $('task').textContent=`Передвиньте ${moves} ${moves===1?'палочку':'палочки'}`;
+        reset();
+      } catch(error) {
+        console.error(error);message('Не удалось создать задачу. Попробуйте ещё раз.','notice');
+      } finally {
+        loading=false;document.body.classList.remove('loading');$('next').disabled=false;
+      }
+    },20);
+  }
+  function showHint() {
+    if(finished || loading || !puzzle)return;
+    selected=null;
+    // Ищем ответ, до которого ещё хватает оставшихся ходов.
+    const answers=MatchEngine.solve(puzzle.initial,moves);
+    const remaining=moves-history.length;
+    let target=answers.find(answer=>{
+      let missing=0;
+      answer.chars.forEach((char,i)=>{
+        for(const key of MatchEngine.glyphs[char].slots)if(!cells[i].has(key))missing++;
+      });
+      return missing<=remaining;
+    })?.chars;
+    const wasStuck=!target;
+    if(wasStuck){reset();target=puzzle.solution;}
+    assisted=true;
+    let from=-1,to=-1;
+    slots.forEach((slot,index)=>{
+      const needed=MatchEngine.glyphs[target[slot.cell]].slots.includes(slot.key);
+      if(active(index)&&!needed&&from<0)from=index;
+      if(!active(index)&&needed&&to<0)to=index;
+    });
+    hintPair=[from,to];selected=from;
+    message(wasStuck?'Вернулись к началу. Попробуйте отмеченный перенос.':'Перенесите выделенную палочку в отмеченное место.');render();
+  }
+  svg.addEventListener('pointerdown',event=>{
+    const hit=event.target.closest('[data-slot]');
+    if(!hit || finished || loading)return;
+    const index=Number(hit.dataset.slot);
+    pointer={index,x:event.clientX,y:event.clientY,dragging:false};
+    if(active(index)) {
+      pointer.canDrag=history.length<moves;
+      if(pointer.canDrag) {
+        const ghost=$('drag-stick');ghost.style.background=slots[index].color;
+        ghost.style.left=event.clientX+'px';ghost.style.top=event.clientY+'px';
+      }
+    }
+    event.preventDefault();
+  });
+  window.addEventListener('pointermove',event=>{
+    if(!pointer || !pointer.canDrag)return;
+    if(!pointer.dragging && Math.hypot(event.clientX-pointer.x,event.clientY-pointer.y)>7) {
+      pointer.dragging=true;selected=pointer.index;render();$('drag-stick').style.display='block';
+    }
+    if(pointer.dragging){$('drag-stick').style.left=event.clientX+'px';$('drag-stick').style.top=event.clientY+'px';}
+  },{passive:true});
+  window.addEventListener('pointerup',event=>{
+    if(!pointer)return;
+    const action=pointer;pointer=null;$('drag-stick').style.display='none';
+    if(action.dragging){
+      const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-slot]');
+      if(target && !active(Number(target.dataset.slot)))select(Number(target.dataset.slot));
+      else {selected=null;message('Выберите палочку, затем место для неё.');render();}
+    } else select(action.index);
+  });
+  window.addEventListener('pointercancel',()=>{pointer=null;selected=null;$('drag-stick').style.display='none';render();});
+  svg.addEventListener('keydown',event=>{
+    if((event.key==='Enter'||event.key===' ') && event.target.dataset.slot!==undefined) {
+      event.preventDefault();const index=Number(event.target.dataset.slot);select(index);
+      svg.querySelector(`[data-slot="${index}"]`)?.focus();
+    }
+  });
+  document.addEventListener('keydown',event=>{
+    if($('rules').open)return;
+    if(event.key==='Escape'){selected=null;hintPair=null;render();message('Выберите палочку, затем место для неё.');}
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'){event.preventDefault();undo();}
+  });
+  $('undo').addEventListener('click',undo);$('reset').addEventListener('click',reset);
+  $('next').addEventListener('click',newPuzzle);$('hint').addEventListener('click',showHint);
+  $('help').addEventListener('click',()=>$('rules').showModal());
+  $('close-rules').addEventListener('click',()=>$('rules').close());
+  $('rules').addEventListener('click',event=>{if(event.target===$('rules')){const r=$('rules').getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)$('rules').close();}});
+  setInterval(()=>{if(!document.hidden)updateLight();},30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateLight();});
+  newPuzzle();
+})();
+</script>
+</body>
+</html>
